@@ -1,7 +1,7 @@
 import { Video } from "@remotion/media";
 import { AbsoluteFill, Easing, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { GlintStreak } from "../components/fx/GlintStreak";
-import { BRAND, COLORS, K, MEDIA, TIMELINE } from "../config/brand";
+import { BRAND, COLORS, GRADE_OVERLAY, K, MEDIA, TIMELINE } from "../config/brand";
 import { E, ip, smoothNoise } from "../lib/anim";
 import { SANS, SERIF } from "../lib/fonts";
 
@@ -60,7 +60,7 @@ const Shot: React.FC<{ i: number }> = ({ i }) => {
   const shake = { x: smoothNoise(f / 18, i) * 4, y: smoothNoise(f / 21, i + 9) * 4 };
   const enter = i > 0 ? enterStyle(TR[i], pIn) : {};
   const exit = exitStyle(nextTr, pOut);
-  const filters = [enter.filter, exit.filter, last ? "brightness(0.9) contrast(1.06)" : undefined].filter(Boolean).join(" ");
+  const filters = [enter.filter, exit.filter, last ? GRADE_OVERLAY.resultFilter : undefined].filter(Boolean).join(" ");
   return (
     <AbsoluteFill style={{ ...enter, ...exit, filter: filters || undefined, overflow: "hidden", backgroundColor: COLORS.black }}>
       <AbsoluteFill
@@ -81,10 +81,14 @@ const Shot: React.FC<{ i: number }> = ({ i }) => {
       {/* étalonnage complémentaire : vignettage + densité dans les hautes lumières */}
       <AbsoluteFill
         style={{
-          background: "radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.62) 100%)",
+          background: `radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) ${GRADE_OVERLAY.vignetteStart}%, ${GRADE_OVERLAY.vignette} 100%)`,
         }}
       />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.7) 100%)" }} />
+      <AbsoluteFill
+        style={{
+          background: `linear-gradient(180deg, ${GRADE_OVERLAY.top} 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, ${GRADE_OVERLAY.bottom} 100%)`,
+        }}
+      />
     </AbsoluteFill>
   );
 };

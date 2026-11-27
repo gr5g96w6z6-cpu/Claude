@@ -138,14 +138,28 @@ export const fmtPrice = (n: number) => `${n} €`;
  * `rate` : vitesse de lecture ; `zoom` : [début, fin] du push numérique ;
  * `origin` : point de zoom ; `ramp` : accélération maîtrisée en fin de plan.
  */
+/**
+ * Étalonnage des rushes de coupe (scène 4) :
+ *  "warm"     → Warm Cinematic Luxury (public/media/rushes-warm/, scripts/grade-rushes.py) — version actuelle
+ *  "original" → étalonnage sombre de la première version (public/media/rushes/)
+ */
+export const GRADE: "warm" | "original" = "warm";
+const RUSHES = GRADE === "warm" ? "media/rushes-warm" : "media/rushes";
+
+/** Calques d'étalonnage posés sur les plans de coupe (vignettage, densité haut/bas pour la lisibilité des textes). */
+export const GRADE_OVERLAY =
+  GRADE === "warm"
+    ? { vignette: "rgba(16,10,5,0.3)", vignetteStart: 55, top: "rgba(16,10,5,0.18)", bottom: "rgba(16,10,5,0.55)", resultFilter: undefined }
+    : { vignette: "rgba(0,0,0,0.62)", vignetteStart: 45, top: "rgba(0,0,0,0.35)", bottom: "rgba(0,0,0,0.7)", resultFilter: "brightness(0.9) contrast(1.06)" };
+
 export const MEDIA = {
   shots: {
-    sculpt: { file: "media/rushes/rush-01-sculpt.mp4", rate: 0.8, trimStart: 0.1, zoom: [1.16, 1.04], origin: "48% 46%", caption: "LE GESTE" },
-    precision: { file: "media/rushes/rush-02-precision.mp4", rate: 0.85, trimStart: 0.2, zoom: [1.04, 1.18], origin: "50% 45%", caption: "LA PRÉCISION" },
-    finish: { file: "media/rushes/rush-03-finish.mp4", rate: 1, trimStart: 0.4, zoom: [1.12, 1.0], origin: "50% 40%", caption: "LA FINITION" },
-    texture: { file: "media/rushes/rush-04-texture.mp4", rate: 0.9, trimStart: 0.3, zoom: [1.3, 1.12], origin: "55% 42%", caption: "LA TEXTURE" },
-    fade: { file: "media/rushes/rush-05-fade.mp4", rate: 0.6, trimStart: 0.2, zoom: [1.02, 1.12], origin: "40% 50%", caption: "LE DÉGRADÉ" },
-    result: { file: "media/rushes/result.mp4", rate: 0.55, trimStart: 0.4, zoom: [1.32, 1.16], origin: "34% 30%", caption: "" },
+    sculpt: { file: `${RUSHES}/rush-01-sculpt.mp4`, rate: 0.8, trimStart: 0.1, zoom: [1.16, 1.04], origin: "48% 46%", caption: "LE GESTE" },
+    precision: { file: `${RUSHES}/rush-02-precision.mp4`, rate: 0.85, trimStart: 0.2, zoom: [1.04, 1.18], origin: "50% 45%", caption: "LA PRÉCISION" },
+    finish: { file: `${RUSHES}/rush-03-finish.mp4`, rate: 1, trimStart: 0.4, zoom: [1.12, 1.0], origin: "50% 40%", caption: "LA FINITION" },
+    texture: { file: `${RUSHES}/rush-04-texture.mp4`, rate: 0.9, trimStart: 0.3, zoom: [1.3, 1.12], origin: "55% 42%", caption: "LA TEXTURE" },
+    fade: { file: `${RUSHES}/rush-05-fade.mp4`, rate: 0.6, trimStart: 0.2, zoom: [1.02, 1.12], origin: "40% 50%", caption: "LE DÉGRADÉ" },
+    result: { file: `${RUSHES}/result.mp4`, rate: 0.55, trimStart: 0.4, zoom: [1.32, 1.16], origin: "34% 30%", caption: "" },
   } as Record<string, { file: string; rate: number; trimStart: number; zoom: number[]; origin: string; caption: string }>,
   /**
    * Scène 3 — enregistrement d'écran Fresha réel (1080 × 2346), découpé en segments accélérés.
