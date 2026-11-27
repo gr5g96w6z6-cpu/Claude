@@ -37,11 +37,11 @@
     "uiHandoff": 306,
     "venueIn": 330,
     "scrollStart": 334,
-    "tapService": 364,
-    "tapContinue1": 433,
-    "datePage": 438,
-    "tapDate": 462,
-    "tapTime": 514,
+    "tapService": 382,
+    "tapContinue1": 447,
+    "datePage": 451,
+    "tapDate": 470,
+    "tapTime": 517,
     "tapContinue2": 540,
     "reviewPage": 548,
     "tapConfirm": 573,
@@ -65,7 +65,8 @@
     "hairline": 1352,
     "tagline1": 1372,
     "tagline2": 1412,
-    "cta": 1442
+    "cta": 1442,
+    "freshaSplash": 326
   },
   "haircutShots": [
     {

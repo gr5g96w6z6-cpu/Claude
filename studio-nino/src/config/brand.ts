@@ -153,10 +153,18 @@ export const MEDIA = {
   booking: {
     file: "media/fresha/booking-recording.mp4",
     segments: [
-      { from: 332, srcStart: 5.9, srcEnd: 9.25, rate: 1.9, pan: [[5.9, -160], [7.45, -160], [7.85, -426]] },
-      { from: 438, srcStart: 12.3, srcEnd: 14.0, rate: 1.6, pan: [[12.3, -160]] },
-      { from: 502, srcStart: 14.6, srcEnd: 16.75, rate: 1.7, pan: [[14.6, -160], [15.75, -160], [16.1, -426]] },
-    ] as { from: number; srcStart: number; srcEnd: number; rate: number; pan: number[][] }[],
+      { from: 362, srcStart: 6.25, srcEnd: 9.2, rate: 2.0, pan: [[6.25, -160], [7.45, -160], [7.85, -426]] },
+      // `mask` : masque le message « aucun créneau » (27 nov.) le temps que les créneaux du 3 déc. se chargent
+      { from: 451, srcStart: 12.45, srcEnd: 13.95, rate: 1.6, pan: [[12.45, -160]], mask: { srcTo: 13.14, top: 900 } },
+      { from: 507, srcStart: 14.65, srcEnd: 16.72, rate: 1.8, pan: [[14.65, -160], [15.75, -160], [16.1, -426]] },
+    ] as {
+      from: number;
+      srcStart: number;
+      srcEnd: number;
+      rate: number;
+      pan: number[][];
+      mask?: { srcTo: number; top: number };
+    }[],
     // positions des doigts dans le cadre 1080 × 1920
     taps: [
       { key: "tapService", x: 944, y: 898 },
@@ -166,8 +174,8 @@ export const MEDIA = {
       { key: "tapConfirm", x: 857, y: 1816 },
     ],
   },
-  /** Splash Fresha (fourni, non utilisé par défaut pour préserver l'univers de marque). */
-  freshaSplash: "media/fresha/fresha-splash.mp4",
+  /** Écran de lancement Fresha (fourni), joué à l'entrée dans l'écran. `show: false` pour le retirer. */
+  freshaSplash: { show: true, file: "media/fresha/fresha-splash.mp4", from: 326, to: 370, srcStart: 0.4, panY: -213 },
   /** Bande-son : générée par scripts/generate-audio.py, remplaçable. */
   music: "audio/music.wav",
 };

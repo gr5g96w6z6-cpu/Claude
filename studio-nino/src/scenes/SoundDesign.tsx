@@ -1,6 +1,7 @@
 import { Audio } from "@remotion/media";
 import { Sequence, getStaticFiles, staticFile } from "remotion";
 import { USE_RECORDING } from "../components/ui/FreshaBooking";
+import { SHOW_FRESHA_SPLASH } from "../components/ui/FreshaRecording";
 import { K, MEDIA, TIMELINE } from "../config/brand";
 
 /**
@@ -18,6 +19,7 @@ export const CUES: Cue[] = [
   { at: K.turnStart + 8, file: "whoosh-long.wav", volume: 0.8 },
   { at: K.screenOn, file: "screen-on.wav", volume: 0.6 },
   { at: K.pushInStart + 10, file: "whoosh-in.wav", volume: 0.75 },
+  ...(USE_RECORDING && SHOW_FRESHA_SPLASH ? [{ at: K.freshaSplash, file: "screen-on.wav", volume: 0.45 }] : []),
   { at: K.tapService, file: "tap.wav", volume: 0.7 },
   { at: K.tapContinue1, file: "tap.wav", volume: 0.6 },
   { at: K.datePage, file: "swipe.wav", volume: 0.35 },

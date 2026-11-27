@@ -37,7 +37,7 @@ Déposez les fichiers dans `public/` : dès qu'un fichier existe, il remplace le
 | `media/rush-07.mp4` | Coiffage final |
 | `media/result.mp4` ou `media/result.jpg` | Résultat final (low taper fade) |
 | `media/fresha/booking-recording.mp4` | **Scène 2 — enregistrement d'écran Fresha réel** (fourni). Segments, vitesses, cadrage et positions des taps : `MEDIA.booking` dans `brand.ts`. Supprimez-le pour revenir à l'interface recréée en code. |
-| `media/fresha/fresha-splash.mp4` | Écran de lancement Fresha (fourni, non utilisé par défaut) |
+| `media/fresha/fresha-splash.mp4` | Écran de lancement Fresha (fourni), joué à l'entrée dans l'écran — `MEDIA.freshaSplash.show` |
 | `media/fresha/capture-*.png` | Captures de référence Fresha (couleurs et textes mesurés dessus) |
 | `brand/logo.png` | Logo (sinon logo typographique) |
 | `audio/music.wav` | Bande-son (sinon celle générée) |
