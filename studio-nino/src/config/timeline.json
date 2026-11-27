@@ -1,108 +1,62 @@
 {
-  "_comment": "Source unique de vérité pour le timing (frames @ 60 fps). Lue par les composants React ET par scripts/generate-audio.py — régénérez l'audio après toute modification (npm run audio).",
+  "_comment": "Source unique de vérité pour le timing (frames @ 60 fps, 120 BPM → 1 temps = 30 frames). Lue par les composants React ET par scripts/generate-audio.py — régénérez l'audio après toute modification (npm run audio).",
   "fps": 60,
   "durationInFrames": 1500,
   "bpm": 120,
   "scenes": {
-    "iphone": {
-      "from": 0,
-      "to": 300
-    },
-    "booking": {
-      "from": 300,
-      "to": 660
-    },
-    "transition": {
-      "from": 660,
-      "to": 900
-    },
-    "haircut": {
-      "from": 900,
-      "to": 1260
-    },
-    "final": {
-      "from": 1260,
-      "to": 1500
-    }
+    "scissors": { "from": 0, "to": 180 },
+    "words": { "from": 180, "to": 405 },
+    "iphone": { "from": 405, "to": 840 },
+    "haircut": { "from": 840, "to": 1260 },
+    "final": { "from": 1260, "to": 1500 }
   },
   "keys": {
-    "lightSweep": 18,
-    "phoneEmerge": 30,
-    "orbitEnd": 175,
-    "turnStart": 170,
-    "turnEnd": 250,
-    "screenOn": 228,
-    "pushInStart": 270,
-    "pushInEnd": 334,
-    "uiHandoff": 306,
-    "venueIn": 330,
-    "scrollStart": 334,
-    "tapService": 382,
-    "tapContinue1": 447,
-    "datePage": 451,
-    "tapDate": 470,
-    "tapTime": 517,
-    "tapContinue2": 540,
-    "reviewPage": 548,
-    "tapConfirm": 573,
-    "confirmPage": 578,
-    "confirmCheck": 588,
-    "uiExit": 656,
-    "pullBackEnd": 702,
-    "pivotStart": 684,
-    "pivotEnd": 752,
-    "glint": 756,
-    "matchCut": 770,
-    "scissorsSettle": 830,
-    "bladesOpen": 838,
-    "bladesOpenEnd": 860,
-    "bladesClose": 868,
-    "snip": 880,
-    "maskEnd": 914,
+    "lightSweep": 10,
+    "logoWake": 40,
+    "pullBackStart": 84,
+    "pullBackEnd": 176,
+    "macroIn": 180,
+    "open1": 196,
+    "snip1": 240,
+    "open2": 258,
+    "snip2": 300,
+    "open3": 318,
+    "snip3": 360,
+    "open4": 372,
+    "finalSnip": 405,
+    "splitEnd": 446,
+    "phoneSpinEnd": 500,
+    "screenOn": 482,
+    "pushInStart": 512,
+    "pushInEnd": 578,
+    "uiHandoff": 564,
+    "tapService": 591,
+    "tapContinue1": 642,
+    "tapDate": 661,
+    "tapTime": 701,
+    "tapConfirm": 747,
+    "confirmPage": 751,
+    "confirmCheck": 759,
+    "pulse": 772,
+    "diveStart": 790,
+    "diveEnd": 846,
+    "haircutStart": 840,
+    "resultStart": 1140,
+    "word1": 1168,
+    "word2": 1192,
+    "word3": 1216,
     "finalImpact": 1260,
-    "darken": 1306,
-    "logoIn": 1326,
-    "hairline": 1352,
-    "tagline1": 1372,
-    "tagline2": 1412,
-    "cta": 1442,
-    "freshaSplash": 326
+    "logoIn": 1284,
+    "tagline": 1338,
+    "place": 1378,
+    "cta": 1420
   },
   "haircutShots": [
-    {
-      "id": "rush-01",
-      "from": 880,
-      "to": 960
-    },
-    {
-      "id": "rush-02",
-      "from": 960,
-      "to": 1020
-    },
-    {
-      "id": "rush-03",
-      "from": 1020,
-      "to": 1065
-    },
-    {
-      "id": "rush-04",
-      "from": 1065,
-      "to": 1110
-    },
-    {
-      "id": "rush-05",
-      "from": 1110,
-      "to": 1170
-    },
-    {
-      "id": "rush-06",
-      "from": 1170,
-      "to": 1215
-    },
-    {
-      "id": "rush-07",
-      "from": 1215,
-      "to": 1290
-    }
+    { "id": "sculpt", "from": 840, "to": 900 },
+    { "id": "precision", "from": 900, "to": 960 },
+    { "id": "finish", "from": 960, "to": 1020 },
+    { "id": "texture", "from": 1020, "to": 1080 },
+    { "id": "fade", "from": 1080, "to": 1140 },
+    { "id": "result", "from": 1140, "to": 1290 }
   ]
 }

@@ -1,65 +1,43 @@
 # STUDIO NINO — THE NINO EXPERIENCE
 
-Publicité verticale **1080 × 1920 · 60 fps · 25 s · MP4 H.264**, réalisée avec Remotion, React, TypeScript, Three.js et React Three Fiber.
-Tout est original et gratuit : modèles 3D procéduraux, interface, typographies OFL embarquées, musique et sound design synthétisés.
+Publicité verticale **1080 × 1920 · 60 ips · 25 s · MP4 H.264 + AAC**, pour Instagram Reels, TikTok, Facebook et Meta Ads.
+Moteur : Remotion, React, Three.js et React Three Fiber. Export : `../Studio_Nino_Campaign.mp4`.
 
 ## Commandes
 
 ```bash
-npm i
-npm run dev        # Remotion Studio (prévisualisation, chaque scène est aussi une composition)
+npm ci
+npm run dev        # Remotion Studio (chaque scène est aussi une composition)
 npm run audio      # régénère public/audio/* depuis src/config/timeline.json
-npm run render     # exporte out/studio-nino.mp4 (H.264, CRF 16, AAC 320k + limiteur audio)
+REMOTION_BROWSER=/chemin/vers/chrome-headless-shell npm run render
 ```
 
-Sans accès à Internet pour télécharger Chrome Headless Shell, indiquez un navigateur local :
-`REMOTION_BROWSER=/chemin/vers/chrome-headless-shell npm run render`.
+## Storyboard
 
-## Personnalisation — un seul endroit
+| Temps | Scène | Fichier |
+|---|---|---|
+| 0 → 3 s | Ciseaux chromés en suspension, lumière qui les traverse, travelling orbital ; logo officiel extrudé en 3D derrière, les ciseaux passent devant les lettres (profondeur de champ optique sur la couche du logo) | `scenes/SceneScissors.tsx` |
+| 3 → 6,75 s | Macro : ouvertures au ralenti et fermetures sèches synchronisées avec le son. Mots révélés : PRECISION. / TEXTURE. / IDENTITY. La dernière fermeture tranche l'image le long des lames | `SceneScissors.tsx`, `Main.tsx` (`BladeSplit`) |
+| 6,75 → 14 s | iPhone en titane : rotation, reflets sur les contours, logo à l'écran, approche ; parcours Fresha réel en 2,5D (cartes qui sortent de l'écran), confirmation, impulsion lumineuse, plongée dans l'écran | `scenes/SceneIphone.tsx` |
+| 14 → 21 s | Vraie coupe Studio Nino : le geste, la précision, la finition, la texture, le dégradé, puis le résultat au ralenti à 60 ips. Signature « MORE than a HAIRCUT. » | `scenes/HaircutSequence.tsx` |
+| 21 → 25 s | Retour au noir, logo chrome, THE NINO EXPERIENCE, STUDIO NINO · SAINT-MARD, « Réservez votre expérience. » | `scenes/SceneOutro.tsx` |
 
-| Fichier | Contenu |
+## Ressources
+
+| Ressource | Origine |
 |---|---|
-| `src/config/brand.ts` | couleurs, textes de campagne, tarifs, prestations, parcours de réservation démo, médias, logo |
-| `src/config/timeline.json` | toutes les frames clés (scènes, taps, match cut, snip, révélation). Partagé avec l'audio → relancer `npm run audio` |
+| `public/assets/studio-nino-logo-white.png` | Logo officiel fourni (3840 × 1097, blanc sur transparent) |
+| `public/assets/studio-nino-logo-white.svg` | Vectorisation fidèle de ce PNG (potrace), utilisée pour l'extrusion 3D. Mise à l'échelle uniforme uniquement |
+| `public/media/rushes/*.mp4` | Extraits des rushes fournis, recadrés en 9:16 et étalonnés (noirs denses, désaturation, vignettage) : IMG_6836 (0,6 s · 3,3 s · 6,8 s · 9,6 s) et IMG_5870 (4,9 s pour le dégradé ; 0,2 s pour le résultat) |
+| `public/media/fresha/booking-recording.mp4` | Enregistrement d'écran Fresha réel (page Studio Nino) |
+| Modèles 3D (ciseaux, iPhone) | Procéduraux (`components/three/`) : géométries PBR originales, sans licence tierce |
+| Musique et effets sonores | Synthétisés par `scripts/generate-audio.py` (numpy) : 100 % originaux |
+| Polices | Inter et Cormorant Garamond (SIL OFL), embarquées |
 
-### Médias (remplacement automatique)
-
-Déposez les fichiers dans `public/` : dès qu'un fichier existe, il remplace le **plan temporaire** correspondant (aucun code à toucher).
-
-| Chemin | Plan |
-|---|---|
-| `media/rush-01.mp4` | Gros plan ciseaux |
-| `media/rush-02.mp4` | Coupe en piquetage |
-| `media/rush-03.mp4` | Passage du peigne |
-| `media/rush-04.mp4` | Texture naturelle (macro) |
-| `media/rush-05.mp4` | Contours de précision |
-| `media/rush-06.mp4` | Dégradé progressif |
-| `media/rush-07.mp4` | Coiffage final |
-| `media/result.mp4` ou `media/result.jpg` | Résultat final (low taper fade) |
-| `media/fresha/booking-recording.mp4` | **Scène 2 — enregistrement d'écran Fresha réel** (fourni). Segments, vitesses, cadrage et positions des taps : `MEDIA.booking` dans `brand.ts`. Supprimez-le pour revenir à l'interface recréée en code. |
-| `media/fresha/fresha-splash.mp4` | Écran de lancement Fresha (fourni), joué à l'entrée dans l'écran — `MEDIA.freshaSplash.show` |
-| `media/fresha/capture-*.png` | Captures de référence Fresha (couleurs et textes mesurés dessus) |
-| `brand/logo.png` | Logo (sinon logo typographique) |
-| `audio/music.wav` | Bande-son (sinon celle générée) |
-
-Vitesse (`rate` : 0.5 = ralenti pour des rushes 120 fps), point d'entrée (`trimStart`) et légendes se règlent dans `MEDIA.shots`.
-
-## Architecture
-
-```
-src/
-  config/        brand.ts, timeline.json
-  components/
-    three/       Iphone3D, Scissors3D, StudioEnvironment (studio PBR/PMREM), HeroStage (caméra + chorégraphie 3D)
-    ui/          FreshaBooking, BookingConfirmation, Primitives (barre d'état, tap, boutons)
-    fx/          MediaSlot, FilmGrain/Vignette, BokehDust, GlintStreak
-  scenes/        SceneIphone, IphoneToScissorsTransition, HaircutSequence (+ BladeCutMask),
-                 FinalReveal, BrandOutro, SoundDesign, Main
-scripts/         generate-audio.py (numpy), contact.sh (planche-contact)
-```
+Réglages par plan (vitesse, zoom, point de zoom) : `MEDIA.shots` dans `src/config/brand.ts`. Toutes les frames clés : `src/config/timeline.json`, partagé avec l'audio.
 
 ## Limites connues
-- **Fresha** : la scène 2 utilise l'enregistrement d'écran réel (Coupe et Barbe · jeudi 3 décembre · 10:00), accéléré et recadré pour masquer la barre du navigateur Instagram. L'enregistrement s'arrête sur l'écran de connexion : la page « Rendez-vous confirmé » est recréée dans le style Fresha (couleurs mesurées sur les captures). Aucune réservation réelle (mention démo affichée).
-- **Rushes de coiffure** : aucun fourni → plans temporaires identifiés « PLAN TEMPORAIRE » avec le chemin attendu. Aucune fausse vidéo de coupe n'est générée.
-- **Motion blur** : le flou de mouvement multi-échantillons sur WebGL multiplierait le temps de rendu ; il est approximé par un flou de vitesse sur les mouvements rapides (recul, rotation, plongée). Profondeur de champ simulée (particules bokeh hors-focus).
-- **Speed ramps** : `@remotion/media` lit à vitesse constante par plan ; les rampes sont réalisées par la caméra numérique (zoom/dérive accélérés) et le `rate` par plan.
+- **Modèles 3D** : aucune banque de modèles gratuits n'est accessible depuis l'environnement de rendu (Poly Haven et équivalents sont bloqués). Les ciseaux et l'iPhone sont donc modélisés en code.
+- **Motion blur et profondeur de champ** : approximés par un flou de vitesse sur les mouvements rapides et par un flou optique sur une couche 3D séparée (logo derrière les ciseaux). Un vrai motion blur multi-échantillons multiplierait le temps de rendu.
+- **Rushes** : IMG_6836 est tourné à 24 ips. Les ralentis y restent donc modérés (0,8×), et le vrai ralenti est réservé au résultat (IMG_5870, 60 ips).
+- **Réservation** : démonstration uniquement, aucun rendez-vous n'est réellement pris.

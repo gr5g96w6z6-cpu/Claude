@@ -1,193 +1,205 @@
-import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
-import { MediaSlot } from "../components/fx/MediaSlot";
-import { COLORS, K, MEDIA, TEXTS, TIMELINE } from "../config/brand";
+import { Video } from "@remotion/media";
+import { AbsoluteFill, Easing, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { GlintStreak } from "../components/fx/GlintStreak";
+import { BRAND, COLORS, K, MEDIA, TIMELINE } from "../config/brand";
 import { E, ip, smoothNoise } from "../lib/anim";
 import { SANS, SERIF } from "../lib/fonts";
 
 /**
- * SCÈNE 4 — THE ART OF PRECISION (15 → 21 s).
- * Montage calé sur le tempo (120 BPM → 1 temps = 30 frames).
- * Chaque plan : caméra numérique (push-in, dérive, speed ramp de zoom),
- * transitions masquées alternées : coupe franche, volet « lame », volet « peigne ».
+ * SCÈNE 4 (14 → 21 s) — vraie coupe Studio Nino (rushes IMG_6836 / IMG_5870).
+ * Montage calé sur le tempo (120 BPM : 1 plan = 2 temps), caméra numérique sur chaque plan
+ * (push, dérive, micro-tremblé), transitions masquées : lumière, filé horizontal,
+ * lame, punch-in, filé vertical, flare. Ralenti 60 ips sur le résultat final.
  */
 
-type Tr = "cut" | "blade" | "comb";
-const TRANSITIONS: Tr[] = ["cut", "cut", "blade", "cut", "comb", "blade", "cut"];
-const TR_LEN = 10;
+type Tr = "light" | "whipX" | "blade" | "punch" | "whipY" | "flare";
+const TR: Tr[] = ["light", "whipX", "blade", "punch", "whipY", "flare"];
+const TR_LEN = 9;
+const OUT_LEN = 9; // le plan sortant continue sous l'entrant
 
-const DIGITAL_MOVES = [
-  { s: [1.18, 1.06], x: [-20, 10], y: [0, -30], r: [-1.2, 0.4] }, // macro ciseaux : recul lent
-  { s: [1.0, 1.12], x: [0, 0], y: [20, -20], r: [0, 0] },
-  { s: [1.08, 1.02], x: [40, -40], y: [0, 0], r: [0.6, -0.6] },
-  { s: [1.25, 1.12], x: [0, 0], y: [-20, 20], r: [0, 0] }, // texture macro
-  { s: [1.02, 1.1], x: [-30, 20], y: [0, 0], r: [-0.4, 0.4] },
-  { s: [1.1, 1.03], x: [0, 0], y: [40, -10], r: [0, 0] },
-  { s: [1.0, 1.08], x: [10, -10], y: [10, -10], r: [0.3, 0] },
-];
+const SHOTS = TIMELINE.haircutShots;
 
-const wipeClip = (t: Tr, p: number) => {
-  if (t === "blade") {
-    // diagonale tranchante qui balaie le cadre
-    const a = -400 + p * 2300;
-    return `polygon(0px 0px, ${a}px 0px, ${a - 700}px 1920px, 0px 1920px)`;
-  }
-  if (t === "comb") {
-    // dents de peigne : bandes verticales qui s'élargissent en cascade
-    const teeth = 12;
-    const w = 1080 / teeth;
-    const pts: string[] = [];
-    for (let i = 0; i < teeth; i++) {
-      const local = Math.max(0, Math.min(1, p * 1.6 - (i / teeth) * 0.6));
-      const h = local * 1920;
-      const x0 = i * w;
-      pts.push(`${x0}px 0px, ${x0 + w}px 0px, ${x0 + w}px ${h}px, ${x0}px ${h}px, ${x0}px 0px`);
+const enterStyle = (tr: Tr, p: number): React.CSSProperties => {
+  const q = 1 - p;
+  switch (tr) {
+    case "whipX":
+      return { translate: `${q * 1080}px 0`, filter: `blur(${q * 16}px)` };
+    case "whipY":
+      return { translate: `0 ${q * 1920}px`, filter: `blur(${q * 16}px)` };
+    case "blade": {
+      // diagonale tranchante (angle des lames)
+      const a = -700 + p * 2600;
+      return { clipPath: `polygon(0px 0px, ${a}px 0px, ${a - 900}px 1920px, 0px 1920px)` };
     }
-    return `polygon(evenodd, ${pts.join(", ")})`;
+    case "punch":
+      return { scale: `${1 + q * 0.45}`, filter: `blur(${q * 6}px) brightness(${1 + q * 0.8})` };
+    default:
+      return {};
   }
-  return undefined;
 };
 
-const Shot: React.FC<{ i: number; from: number; to: number }> = ({ i, from, to }) => {
-  const f = useCurrentFrame() + from; // frame absolue
-  const shot = TIMELINE.haircutShots[i];
-  const media = MEDIA.shots[shot.id];
-  const mv = DIGITAL_MOVES[i];
-  // speed ramp numérique : la caméra freine au milieu du plan puis accélère vers la coupe
-  const t = ip(f, [from, to], [0, 1], E.cine);
-  const punch = TRANSITIONS[i] === "cut" && i > 0 ? ip(f, [from, from + 8], [1.06, 1], E.out) : 1;
-  const tr = TRANSITIONS[i];
-  const clip = i > 0 && tr !== "cut" ? wipeClip(tr, ip(f, [from, from + TR_LEN], [0, 1], E.cine)) : undefined;
-  const shake = smoothNoise(f / 14, i) * 2;
+const exitStyle = (tr: Tr | undefined, p: number): React.CSSProperties => {
+  if (tr === "whipX") return { translate: `${-p * 1080}px 0`, filter: `blur(${p * 16}px)` };
+  if (tr === "whipY") return { translate: `0 ${-p * 1920}px`, filter: `blur(${p * 16}px)` };
+  if (tr === "punch") return { scale: `${1 + p * 0.25}` };
+  return {};
+};
 
+const Shot: React.FC<{ i: number }> = ({ i }) => {
+  const shot = SHOTS[i];
+  const f = useCurrentFrame() + shot.from; // frame absolue
+  const m = MEDIA.shots[shot.id];
+  const last = i === SHOTS.length - 1;
+  const t = ip(f, [shot.from, shot.to], [0, 1], last ? E.soft : E.linear);
+  // accélération maîtrisée de la caméra numérique avant une transition filée
+  const nextTr = TR[i + 1];
+  const ramp = nextTr === "whipX" || nextTr === "whipY" ? ip(f, [shot.to - 16, shot.to], [0, 0.08], E.in) : 0;
+  const zoom = m.zoom[0] + (m.zoom[1] - m.zoom[0]) * t + ramp;
+  const pIn = ip(f, [shot.from, shot.from + TR_LEN], [0, 1], E.cine);
+  const pOut = ip(f, [shot.to, shot.to + OUT_LEN], [0, 1], E.in);
+  const shake = { x: smoothNoise(f / 18, i) * 4, y: smoothNoise(f / 21, i + 9) * 4 };
+  const enter = i > 0 ? enterStyle(TR[i], pIn) : {};
+  const exit = exitStyle(nextTr, pOut);
+  const filters = [enter.filter, exit.filter, last ? "brightness(0.9) contrast(1.06)" : undefined].filter(Boolean).join(" ");
   return (
-    <AbsoluteFill style={{ clipPath: clip, overflow: "hidden" }}>
+    <AbsoluteFill style={{ ...enter, ...exit, filter: filters || undefined, overflow: "hidden", backgroundColor: COLORS.black }}>
       <AbsoluteFill
         style={{
-          scale: `${(mv.s[0] + (mv.s[1] - mv.s[0]) * t) * punch}`,
-          translate: `${mv.x[0] + (mv.x[1] - mv.x[0]) * t + shake}px ${mv.y[0] + (mv.y[1] - mv.y[0]) * t}px`,
-          rotate: `${mv.r[0] + (mv.r[1] - mv.r[0]) * t}deg`,
+          scale: `${zoom}`,
+          transformOrigin: m.origin,
+          translate: `${shake.x}px ${shake.y}px`,
         }}
       >
-        <MediaSlot
-          file={media.file}
-          label={media.label}
-          index={`0${i + 1}`}
-          rate={media.rate}
-          trimStart={media.trimStart}
-          tone={i / 6}
+        <Video
+          src={staticFile(m.file)}
+          muted
+          playbackRate={m.rate}
+          trimBefore={Math.round(m.trimStart * 60)}
+          style={{ width: 1080, height: 1920 }}
         />
       </AbsoluteFill>
-      {/* étalonnage commun : noirs denses, hautes lumières crème */}
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(8,8,8,0.35), rgba(8,8,8,0) 30%, rgba(8,8,8,0) 65%, rgba(8,8,8,0.6))" }} />
-      {/* légende éditoriale */}
-      <div
+      {/* étalonnage complémentaire : vignettage + densité dans les hautes lumières */}
+      <AbsoluteFill
         style={{
-          position: "absolute",
-          left: 96,
-          bottom: 300,
-          fontFamily: SERIF,
-          fontStyle: "italic",
-          fontSize: 64,
-          fontWeight: 300,
-          color: COLORS.ivory,
-          opacity: ip(f, [from + 4, from + 16, to - 4, to], [0, 1, 1, 0], E.soft),
-          translate: `${ip(f, [from + 4, to], [0, 18], E.linear)}px 0`,
+          background: "radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.62) 100%)",
         }}
-      >
-        <span style={{ fontFamily: SANS, fontStyle: "normal", fontSize: 26, letterSpacing: 8, color: COLORS.champagne, marginRight: 26 }}>
-          0{i + 1}
-        </span>
-        {media.caption}
-      </div>
+      />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.7) 100%)" }} />
     </AbsoluteFill>
+  );
+};
+
+const Caption: React.FC<{ f: number }> = ({ f }) => {
+  const idx = SHOTS.findIndex((s) => f >= s.from && f < s.to);
+  if (idx < 0 || idx >= SHOTS.length - 1) return null;
+  const s = SHOTS[idx];
+  const a = ip(f, [s.from + 6, s.from + 18, s.to - 8, s.to], [0, 1, 1, 0], E.soft);
+  const caption = MEDIA.shots[s.id].caption;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 96,
+        top: 1500,
+        fontFamily: SANS,
+        color: COLORS.ivory,
+        opacity: a,
+        translate: `${(1 - a) * -16}px 0`,
+      }}
+    >
+      <div style={{ fontSize: 22, letterSpacing: "0.5em", opacity: 0.55, marginBottom: 18 }}>
+        0{idx + 1} — 05
+      </div>
+      <div style={{ fontSize: 34, fontWeight: 400, letterSpacing: "0.42em" }}>{caption}</div>
+      <div style={{ marginTop: 22, width: 300, height: 1.5, background: "rgba(245,242,235,0.2)" }}>
+        <div style={{ width: `${ip(f, [s.from, s.to], [0, 100], E.linear)}%`, height: "100%", background: COLORS.ivory }} />
+      </div>
+    </div>
+  );
+};
+
+/** « MORE THAN A HAIRCUT. » révélé mot à mot sur le résultat final. */
+const Signature: React.FC<{ f: number }> = ({ f }) => {
+  const keys = [K.word1, K.word2, K.word3];
+  const out = ip(f, [K.finalImpact - 6, K.finalImpact + 16], [0, 1], E.in);
+  const line = (i: number, node: React.ReactNode, style: React.CSSProperties) => {
+    const p = ip(f, [keys[i], keys[i] + 22], [0, 1], E.out);
+    return (
+      <div style={{ overflow: "hidden", paddingBottom: 8 }}>
+        <div
+          style={{
+            translate: `0 ${(1 - p) * 110}%`,
+            opacity: p,
+            filter: `blur(${(1 - p) * 8}px)`,
+            ...style,
+          }}
+        >
+          {node}
+        </div>
+      </div>
+    );
+  };
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 96,
+        right: 96,
+        top: 1150,
+        color: COLORS.ivory,
+        opacity: 1 - out,
+        filter: out > 0 ? `blur(${out * 10}px)` : undefined,
+      }}
+    >
+      {line(0, BRAND.signature[0], { fontFamily: SANS, fontWeight: 600, fontSize: 132, letterSpacing: "0.06em", lineHeight: 1 })}
+      {line(1, BRAND.signature[1].toLowerCase(), {
+        fontFamily: SERIF,
+        fontStyle: "italic",
+        fontWeight: 400,
+        fontSize: 124,
+        lineHeight: 1,
+        color: "#d9d6cf",
+        marginLeft: 6,
+      })}
+      {line(2, BRAND.signature[2], { fontFamily: SANS, fontWeight: 600, fontSize: 132, letterSpacing: "0.06em", lineHeight: 1 })}
+    </div>
   );
 };
 
 export const HaircutSequence: React.FC<{ offset: number }> = ({ offset }) => {
   const f = useCurrentFrame() + offset;
-  const shots = TIMELINE.haircutShots;
+  const lightIn = ip(f, [K.haircutStart, K.haircutStart + 30], [1, 0], Easing.bezier(0.2, 0.6, 0.3, 1));
+  const firstZoom = ip(f, [K.haircutStart, K.haircutStart + 40], [1.25, 1], E.out);
+  const flare = ip(f, [K.resultStart - 6, K.resultStart, K.resultStart + 22], [0, 1, 0], E.soft);
+  const bladeGlint = (() => {
+    const s = SHOTS[2].from;
+    return { i: ip(f, [s - 2, s + 2, s + TR_LEN + 4], [0, 1, 0], E.soft), pos: ip(f, [s, s + TR_LEN], [0.1, 0.9], E.cine) };
+  })();
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.black }}>
-      {shots.map((s, i) => (
-        <Sequence key={s.id} from={s.from - offset} durationInFrames={s.to - s.from + (i < shots.length - 1 ? TR_LEN : 0)} name={s.id}>
-          <Shot i={i} from={s.from} to={s.to} />
-        </Sequence>
-      ))}
-      {/* titre de séquence */}
-      <div
+      <AbsoluteFill style={{ scale: `${firstZoom}` }}>
+        {SHOTS.map((s, i) => (
+          <Sequence
+            key={s.id}
+            from={s.from - offset}
+            durationInFrames={s.to - s.from + (i < SHOTS.length - 1 ? OUT_LEN : 0)}
+            name={`Plan ${s.id}`}
+            style={{ zIndex: i }}
+          >
+            <Shot i={i} />
+          </Sequence>
+        ))}
+      </AbsoluteFill>
+      <GlintStreak intensity={bladeGlint.i} angleDeg={25} pos={bladeGlint.pos} />
+      <AbsoluteFill
         style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 240,
-          textAlign: "center",
-          fontFamily: SANS,
-          fontSize: 34,
-          fontWeight: 500,
-          letterSpacing: 16,
-          paddingLeft: 16,
-          color: COLORS.ivory,
-          opacity: ip(f, [K.maskEnd - 6, K.maskEnd + 14, 1040, 1060], [0, 1, 1, 0], E.soft),
-          filter: `blur(${ip(f, [K.maskEnd - 6, K.maskEnd + 14], [8, 0], E.out)}px)`,
+          background: `radial-gradient(ellipse 70% 50% at 30% 30%, rgba(255,236,205,${flare}), rgba(255,236,205,${flare * 0.3}) 60%, rgba(0,0,0,0) 100%)`,
+          mixBlendMode: "screen",
         }}
-      >
-        {TEXTS.precisionTitle}
-        <div
-          style={{
-            margin: "28px auto 0",
-            height: 1.5,
-            width: ip(f, [K.maskEnd, K.maskEnd + 30], [0, 260], E.out),
-            background: COLORS.champagne,
-          }}
-        />
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/**
- * Masque synchronisé sur la fermeture des lames : une fente s'ouvre le long de
- * l'axe des ciseaux et s'élargit jusqu'à révéler toute la scène suivante.
- */
-export const BladeCutMask: React.FC<{ offset: number; angleDeg: number; children: React.ReactNode }> = ({
-  offset,
-  angleDeg,
-  children,
-}) => {
-  const f = useCurrentFrame() + offset;
-  const p = ip(f, [K.snip, K.maskEnd], [0, 1], E.in);
-  const w = 2 + p * 1500; // demi-largeur de la fente
-  const a = (angleDeg * Math.PI) / 180;
-  const dx = Math.sin(a);
-  const dy = -Math.cos(a);
-  const nx = Math.cos(a);
-  const ny = Math.sin(a);
-  const cx = 540;
-  const cy = 960;
-  const L = 2400;
-  const pt = (s: number, n: number) => `${cx + dx * s + nx * n}px ${cy + dy * s + ny * n}px`;
-  const clip = f >= K.maskEnd ? undefined : `polygon(${pt(-L, -w)}, ${pt(L, -w)}, ${pt(L, w)}, ${pt(-L, w)})`;
-  const edge = ip(f, [K.snip, K.snip + 4, K.maskEnd], [0, 1, 0], E.soft);
-  return (
-    <AbsoluteFill>
-      <AbsoluteFill style={{ clipPath: clip }}>{children}</AbsoluteFill>
-      {edge > 0.01 && f < K.maskEnd
-        ? [-1, 1].map((side) => (
-            <div
-              key={side}
-              style={{
-                position: "absolute",
-                left: cx + nx * w * side - 2,
-                top: cy + ny * w * side - L,
-                width: 4,
-                height: L * 2,
-                rotate: `${angleDeg}deg`,
-                background: `rgba(245,242,235,${edge})`,
-                boxShadow: `0 0 30px 6px rgba(225,210,180,${0.6 * edge})`,
-              }}
-            />
-          ))
-        : null}
+      />
+      <Caption f={f} />
+      <Signature f={f} />
+      <AbsoluteFill style={{ background: "#fffdf8", opacity: lightIn }} />
     </AbsoluteFill>
   );
 };

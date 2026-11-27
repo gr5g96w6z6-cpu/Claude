@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useThree } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { extrudedRoundedRect, normalizedShapeGeometry, roundedRectShape } from "./geometry";
 import { SCREEN_TEX_H, SCREEN_TEX_W, drawConfirmScreen, drawLogoScreen } from "./screenTexture";
@@ -19,6 +20,7 @@ export const PHONE = {
 export type ScreenMode = "logo" | "confirm";
 
 type Props = {
+  logoImg?: HTMLImageElement | null;
   screenOn: number; // 0..1 luminosité
   screenMode: ScreenMode;
   logoProgress: number; // 0..1
@@ -143,7 +145,7 @@ const Lens: React.FC<{ x: number; y: number; z: number; m: ReturnType<typeof use
   );
 };
 
-export const Iphone3D: React.FC<Props> = ({ screenOn, screenMode, logoProgress, confirmDim = 0, edgeGlow = 0 }) => {
+export const Iphone3D: React.FC<Props> = ({ logoImg = null, screenOn, screenMode, logoProgress, confirmDim = 0, edgeGlow = 0 }) => {
   const m = useMaterials();
   const { W, H, D, R, bezel } = PHONE;
 
@@ -177,10 +179,15 @@ export const Iphone3D: React.FC<Props> = ({ screenOn, screenMode, logoProgress, 
 
   // dessin déterministe de l'écran pour la frame courante
   const ctx = canvas.getContext("2d")!;
-  if (screenMode === "logo") drawLogoScreen(ctx, logoProgress);
+  if (screenMode === "logo") drawLogoScreen(ctx, logoProgress, logoImg);
   else drawConfirmScreen(ctx, confirmDim);
   texture.needsUpdate = true;
   screenMat.color.setScalar(screenOn);
+
+  const advance = useThree((st) => st.advance);
+  useEffect(() => {
+    if (logoImg) advance(performance.now());
+  }, [logoImg, advance]);
 
   m.titanium.roughness = 0.26 - 0.12 * edgeGlow;
   m.titanium.color.set(edgeGlow > 0 ? new THREE.Color("#3a3936").lerp(new THREE.Color("#8a8780"), edgeGlow) : "#3a3936");

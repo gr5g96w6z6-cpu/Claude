@@ -1,61 +1,58 @@
 import { BRAND, COLORS, DEMO_BOOKING, SERVICES, fmtPrice } from "../../config/brand";
-import { SANS, SERIF } from "../../lib/fonts";
+import { SANS } from "../../lib/fonts";
 
 export const SCREEN_TEX_W = 720;
 export const SCREEN_TEX_H = 1560;
 
 /**
- * Écran de démarrage STUDIO NINO (identique en composition au splash DOM
- * de FreshaBooking pour un raccord invisible lors de la plongée dans l'écran).
- * t : 0..1 progression de l'apparition.
+ * Écran de démarrage : logo officiel (PNG fourni) sur noir, avec un halo et un reflet
+ * qui balaie le logo (masqué par l'alpha du logo → les proportions ne bougent pas).
+ * t : 0..1 progression de l'apparition. Même composition que <LogoScreen/> (DOM)
+ * pour un raccord invisible lors de la plongée dans l'écran.
  */
-export const drawLogoScreen = (ctx: CanvasRenderingContext2D, t: number) => {
+export const LOGO_SCREEN_W = 0.66; // largeur du logo / largeur d'écran
+
+let sheenCanvas: HTMLCanvasElement | null = null;
+
+export const drawLogoScreen = (ctx: CanvasRenderingContext2D, t: number, img: HTMLImageElement | null) => {
   const w = SCREEN_TEX_W;
   const h = SCREEN_TEX_H;
   ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
   ctx.fillStyle = COLORS.black;
   ctx.fillRect(0, 0, w, h);
-
-  const g = ctx.createRadialGradient(w / 2, h * 0.46, 10, w / 2, h * 0.46, h * 0.55);
-  g.addColorStop(0, `rgba(205,185,147,${0.16 * t})`);
+  const g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, h * 0.5);
+  g.addColorStop(0, `rgba(120,116,110,${0.22 * t})`);
   g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
-
-  const cy = h * 0.46;
-  const a = (from: number, to: number) => Math.max(0, Math.min(1, (t - from) / (to - from)));
-
-  // monogramme
-  ctx.globalAlpha = a(0, 0.45);
-  ctx.strokeStyle = COLORS.champagne;
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.arc(w / 2, cy - 150, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * a(0, 0.6));
-  ctx.stroke();
-  ctx.fillStyle = COLORS.ivory;
-  ctx.font = `300 54px ${SERIF}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(BRAND.monogram, w / 2, cy - 147);
-
-  // nom
-  ctx.globalAlpha = a(0.2, 0.75);
-  ctx.font = `400 64px ${SERIF}`;
-  (ctx as unknown as { letterSpacing: string }).letterSpacing = `${18 + 10 * (1 - a(0.2, 0.9))}px`;
-  ctx.fillText(BRAND.name, w / 2 + 9, cy);
-
-  // filet
-  ctx.globalAlpha = a(0.45, 0.9);
-  const lw = 160 * a(0.45, 0.95);
-  ctx.fillStyle = COLORS.champagne;
-  ctx.fillRect(w / 2 - lw / 2, cy + 58, lw, 1.5);
-
-  ctx.globalAlpha = a(0.6, 1);
-  ctx.fillStyle = COLORS.ivoryDim;
-  ctx.font = `500 17px ${SANS}`;
-  (ctx as unknown as { letterSpacing: string }).letterSpacing = "7px";
-  ctx.fillText(BRAND.campaign, w / 2 + 3, cy + 104);
-  (ctx as unknown as { letterSpacing: string }).letterSpacing = "0px";
+  if (!img) return;
+  const lw = w * LOGO_SCREEN_W;
+  const lh = (lw * img.naturalHeight) / img.naturalWidth;
+  const x = (w - lw) / 2;
+  const y = (h - lh) / 2;
+  ctx.globalAlpha = Math.min(1, t * 1.6);
+  ctx.drawImage(img, x, y, lw, lh);
+  // reflet chromé : dégradé limité à l'alpha du logo
+  if (!sheenCanvas) sheenCanvas = document.createElement("canvas");
+  sheenCanvas.width = Math.ceil(lw);
+  sheenCanvas.height = Math.ceil(lh);
+  const sc = sheenCanvas.getContext("2d")!;
+  sc.clearRect(0, 0, lw, lh);
+  sc.drawImage(img, 0, 0, lw, lh);
+  sc.globalCompositeOperation = "source-in";
+  const sx = -lw * 0.4 + t * lw * 1.8;
+  const lg = sc.createLinearGradient(sx - 120, 0, sx + 120, lh);
+  lg.addColorStop(0, "rgba(255,255,255,0)");
+  lg.addColorStop(0.5, "rgba(255,255,255,1)");
+  lg.addColorStop(1, "rgba(255,255,255,0)");
+  sc.fillStyle = lg;
+  sc.fillRect(0, 0, lw, lh);
+  sc.globalCompositeOperation = "source-over";
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.6 * Math.sin(Math.PI * Math.min(1, t));
+  ctx.drawImage(sheenCanvas, x, y);
+  ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
 };
 

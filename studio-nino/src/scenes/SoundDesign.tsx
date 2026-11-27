@@ -1,51 +1,47 @@
 import { Audio } from "@remotion/media";
 import { Sequence, getStaticFiles, staticFile } from "remotion";
-import { USE_RECORDING } from "../components/ui/FreshaBooking";
-import { SHOW_FRESHA_SPLASH } from "../components/ui/FreshaRecording";
 import { K, MEDIA, TIMELINE } from "../config/brand";
 
 /**
- * Sound design synchronisé sur timeline.json.
- * Tous les sons sont ORIGINAUX, synthétisés par scripts/generate-audio.py
- * (aucune banque payante). Remplacez n'importe quel fichier de public/audio/.
+ * Sound design synchronisé sur timeline.json (mêmes frames que l'image).
+ * Tous les sons sont ORIGINAUX, synthétisés par scripts/generate-audio.py (aucune banque payante).
  */
 type Cue = { at: number; file: string; volume?: number };
 
 const shotCuts = TIMELINE.haircutShots.slice(1).map((s) => s.from);
+const snips = [K.snip1, K.snip2, K.snip3];
+const opens = [K.open1, K.open2, K.open3, K.open4];
 
 export const CUES: Cue[] = [
-  { at: K.phoneEmerge - 6, file: "sub-boom.wav", volume: 1 },
-  { at: K.lightSweep, file: "shimmer.wav", volume: 0.55 },
-  { at: K.turnStart + 8, file: "whoosh-long.wav", volume: 0.8 },
-  { at: K.screenOn, file: "screen-on.wav", volume: 0.6 },
-  { at: K.pushInStart + 10, file: "whoosh-in.wav", volume: 0.75 },
-  ...(USE_RECORDING && SHOW_FRESHA_SPLASH ? [{ at: K.freshaSplash, file: "screen-on.wav", volume: 0.45 }] : []),
+  { at: 0, file: "sub-boom.wav", volume: 0.8 },
+  { at: K.lightSweep, file: "shimmer.wav", volume: 0.5 },
+  { at: K.pullBackStart - 6, file: "whoosh-long.wav", volume: 0.55 },
+  { at: K.logoWake + 50, file: "metal-shing.wav", volume: 0.45 },
+  { at: K.pullBackEnd - 4, file: "whoosh-in.wav", volume: 0.7 },
+  ...opens.map((at) => ({ at, file: "scissor-open.wav", volume: 0.55 })),
+  ...snips.map((at) => ({ at: at - 1, file: "scissor-snip.wav", volume: 1 })),
+  ...snips.map((at) => ({ at, file: "cut-tick.wav", volume: 0.5 })),
+  { at: K.finalSnip - 1, file: "scissor-snip.wav", volume: 1 },
+  { at: K.finalSnip, file: "impact.wav", volume: 0.9 },
+  { at: K.finalSnip + 2, file: "whoosh-out.wav", volume: 0.6 },
+  { at: K.finalSnip + 10, file: "whoosh-long.wav", volume: 0.65 },
+  { at: K.screenOn, file: "screen-on.wav", volume: 0.55 },
+  { at: K.pushInStart + 6, file: "whoosh-in.wav", volume: 0.65 },
   { at: K.tapService, file: "tap.wav", volume: 0.7 },
+  { at: K.tapService + 4, file: "swipe.wav", volume: 0.25 },
   { at: K.tapContinue1, file: "tap.wav", volume: 0.6 },
-  { at: K.datePage, file: "swipe.wav", volume: 0.35 },
   { at: K.tapDate, file: "tap.wav", volume: 0.7 },
   { at: K.tapTime, file: "tap.wav", volume: 0.7 },
-  // pages « vérifier » : uniquement dans l'interface recréée (absentes de l'enregistrement réel)
-  ...(USE_RECORDING
-    ? []
-    : [
-        { at: K.tapContinue2, file: "tap.wav", volume: 0.6 },
-        { at: K.reviewPage, file: "swipe.wav", volume: 0.35 },
-      ]),
+  { at: K.tapTime + 4, file: "swipe.wav", volume: 0.25 },
   { at: K.tapConfirm, file: "tap.wav", volume: 0.75 },
   { at: K.confirmCheck, file: "confirm.wav", volume: 0.8 },
-  { at: K.uiExit, file: "whoosh-out.wav", volume: 0.9 },
-  { at: K.pivotStart + 10, file: "whoosh-long.wav", volume: 0.55 },
-  { at: K.glint - 10, file: "metal-shing.wav", volume: 0.9 },
-  { at: K.matchCut, file: "sub-boom.wav", volume: 0.6 },
-  { at: K.scissorsSettle - 40, file: "whoosh-long.wav", volume: 0.4 },
-  { at: K.bladesOpen, file: "scissor-open.wav", volume: 0.8 },
-  { at: K.snip - 1, file: "scissor-snip.wav", volume: 1 },
-  { at: K.snip, file: "impact.wav", volume: 0.8 },
-  ...shotCuts.map((at) => ({ at, file: "cut-tick.wav", volume: 0.45 })),
-  { at: K.finalImpact, file: "impact.wav", volume: 1 },
-  { at: K.logoIn - 4, file: "shimmer.wav", volume: 0.7 },
-  { at: K.tagline2, file: "sub-boom.wav", volume: 0.35 },
+  { at: K.pulse, file: "shimmer.wav", volume: 0.5 },
+  { at: K.diveStart, file: "dive.wav", volume: 0.9 },
+  { at: K.haircutStart, file: "impact.wav", volume: 0.8 },
+  ...shotCuts.map((at, i) => ({ at, file: i === shotCuts.length - 1 ? "shimmer.wav" : "whoosh-out.wav", volume: i === shotCuts.length - 1 ? 0.55 : 0.32 })),
+  { at: K.finalImpact, file: "sub-boom.wav", volume: 0.7 },
+  { at: K.logoIn - 4, file: "metal-shing.wav", volume: 0.5 },
+  { at: K.cta - 6, file: "signature.wav", volume: 0.9 },
 ];
 
 const has = (f: string) => getStaticFiles().some((s) => s.name === f);

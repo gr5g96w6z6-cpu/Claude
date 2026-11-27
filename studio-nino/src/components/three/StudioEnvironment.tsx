@@ -40,6 +40,8 @@ const buildStudioScene = () => {
   box(6, 6, [5, -6, 6], "#e6dcc8", 0.35);
   // kicker frontal doux
   box(3, 1.2, [-3, 3, 9], "#ffffff", 1.2);
+  // grande toile frontale très douce (lecture des faces planes chromées)
+  box(14, 7, [1, 2, 12], "#f4f1ea", 0.55);
   return scene;
 };
 

@@ -340,90 +340,115 @@ def pluck(n, d=0.9):
     return x * np.clip(t / 0.003, 0, 1)
 
 
+def sfx_dive():
+    """Aspiration dans l'écran : souffle montant + glissando, coupé net à l'entrée dans la lumière."""
+    d = 1.05
+    t = t_axis(d)
+    air = band_sweep_noise(d, 300, 12000, q=0.6, bands=16) * (t / d) ** 2.4
+    tone = glide_sine(110, 880, d, curve=2.2) * (t / d) ** 2 * 0.25
+    x = (air * 0.8 + tone) * np.clip((d - t) / 0.02, 0, 1)
+    return normalize(stereo(x, width=0.01), -2)
+
+
+def sfx_signature():
+    """Signature sonore minimaliste : tintement d'acier + quinte grave, longue queue de réverbération."""
+    d = 4.0
+    t = t_axis(d)
+    ping = metallic(d, [1568, 2349, 3136, 4699], [1.6, 1.1, 0.8, 0.5], [0.5, 0.3, 0.2, 0.1])
+    low = (np.sin(2 * np.pi * midi(38) * t) + 0.5 * np.sin(2 * np.pi * midi(45) * t)) * np.exp(-t / 1.4) * np.clip(t / 0.08, 0, 1)
+    x = ping * 0.45 + low * 0.35
+    return normalize(stereo_reverb(x, seconds=4.5, mix=0.45, damp=6000), -2)
+
+
 def music():
     n = int((DUR + 0.5) * SR)
     L = np.zeros((n, 2))
     t = np.arange(n) / SR
-    snip = KEYS["snip"]
-    drop = TL["scenes"]["haircut"]["from"] / FPS  # 15 s
-    final = KEYS["finalImpact"]
-    s2 = TL["scenes"]["booking"]["from"] / FPS
+    S = {k: v["from"] / FPS for k, v in TL["scenes"].items()}
+    words, phone, cut, final = S["words"], S["iphone"], S["haircut"], S["final"]
+    result = KEYS["resultStart"]
+    dive = KEYS["diveStart"]
 
-    # 1. drone sub D (souffle grave continu, gonfle à l'apparition)
+    # 1. drone grave continu (D), respire avec les scènes
     drone = np.sin(2 * np.pi * midi(26) * t) * 0.5 + np.sin(2 * np.pi * midi(38) * t + 0.3) * 0.25
-    denv = np.interp(t, [0, 0.5, 4, snip - 0.4, snip, drop, final, final + 0.1, DUR - 0.5, DUR], [0, 0.6, 0.8, 1, 0.2, 0.9, 0.9, 0.7, 0.4, 0])
-    L += stereo(drone * denv * 0.32)
+    denv = np.interp(t, [0, 0.4, words, phone - 0.05, phone, cut - 0.3, cut, result, final, final + 0.2, DUR - 0.6, DUR],
+                     [0, 0.7, 0.85, 1, 0.35, 0.8, 1, 1, 0.9, 0.6, 0.4, 0])
+    L += stereo(drone * denv * 0.34)
 
-    # 2. nappe Dm9 → Bbmaj7 → Gm9 → A7sus (évolution lente)
+    # 2. nappes : Dm9 sombre → tension → groove → drop → révélation (accord ouvert) → résolution
     chords = [
-        (0.0, [50, 53, 57, 60, 64]),
-        (s2, [46, 50, 53, 57, 62]),
-        (KEYS["uiExit"], [43, 50, 53, 57, 58]),
-        (drop, [50, 53, 57, 60, 64]),
-        (drop + 4 * BEAT * 2, [46, 50, 53, 57, 60]),
+        (0.0, [38, 50, 53, 57, 64]),
+        (words, [43, 50, 55, 58, 62]),
+        (phone, [46, 50, 53, 57, 62]),
+        (KEYS["tapTime"], [43, 50, 53, 57, 58]),
+        (cut, [50, 53, 57, 60, 64]),
+        (cut + 2.0, [46, 50, 53, 57, 60]),
+        (result, [50, 57, 62, 64, 69]),
         (final, [50, 57, 60, 64, 69]),
     ]
     for i, (st, notes) in enumerate(chords):
         en = chords[i + 1][0] if i + 1 < len(chords) else DUR
         d = en - st + 1.5
-        p = pad_chord(notes, d, bright=900 if st < drop else 1800)
-        e = env_adsr(len(p), 1.2, 0.5, 0.85, 0.9, max(0.1, en - st - 1.0))
-        L[int(st * SR) : int(st * SR) + len(p)] += stereo(p * e * 0.22, width=0.011)[: n - int(st * SR)]
-    pad_mask = np.interp(t, [0, 1.5, snip - 0.25, snip, drop - 0.2, drop, DUR - 1.5, DUR], [0, 1, 1, 0.15, 0.15, 1, 0.8, 0])
-    L *= pad_mask[:, None]
+        p = pad_chord(notes, d, bright=700 if st < phone else (1200 if st < cut else 2000))
+        e = env_adsr(len(p), 0.9 if st > 0 else 2.0, 0.5, 0.85, 0.9, max(0.1, en - st - 1.0))
+        g = 0.2 if st < cut else 0.24
+        L[int(st * SR) : int(st * SR) + len(p)] += stereo(p * e * g, width=0.011)[: n - int(st * SR)]
 
-    # 3. pulsation feutrée pendant la réservation (5 → 11 s)
-    beats = np.arange(s2, KEYS["uiExit"] / 1, BEAT / 2)
+    # 3. pulsation feutrée pendant les mots (battement de cœur grave entre les coupes)
+    for b in np.arange(words + BEAT, phone - 0.1, BEAT * 2):
+        place(L, stereo(kick(0.45) * 0.14), b)
+
+    # 4. groove léger pendant la réservation
+    beats = np.arange(phone + BEAT, dive, BEAT / 2)
     arp = [69, 65, 74, 72, 69, 65, 77, 76]
     for i, b in enumerate(beats):
-        pl = pluck(arp[i % len(arp)], 0.9) * 0.08
-        place(L, stereo(pl, pan=0.35 * (1 if i % 2 else -1)), b)
+        place(L, stereo(pluck(arp[i % len(arp)], 0.8) * 0.075, pan=0.35 * (1 if i % 2 else -1)), b)
         if i % 2 == 0:
-            place(L, stereo(kick(0.4) * 0.16), b)
-        place(L, stereo(hat() * 0.035, pan=0.2), b + BEAT / 4)
+            place(L, stereo(kick(0.4) * 0.17), b)
+        place(L, stereo(hat() * 0.03, pan=0.2), b + BEAT / 4)
 
-    # 4. montée (11 → 14,7 s) : riser tonal + bruit, coupure nette au « snip »
-    rs, rd = KEYS["uiExit"] + 0.4, snip - (KEYS["uiExit"] + 0.4)
+    # 5. montée vers la plongée (dive) : riser + aspiration, coupure nette à l'entrée dans la lumière
+    rs, rd = dive - 1.6, cut - (dive - 1.6)
     rt = t_axis(rd)
-    riser = band_sweep_noise(rd, 400, 9000, q=0.7, bands=14) * (rt / rd) ** 2.2 * 0.18
-    riser += glide_sine(midi(50), midi(74), rd, curve=1.0) * (rt / rd) ** 2 * 0.06
+    riser = band_sweep_noise(rd, 400, 9000, q=0.7, bands=14) * (rt / rd) ** 2.2 * 0.16
+    riser += glide_sine(midi(50), midi(74), rd, curve=1.0) * (rt / rd) ** 2 * 0.05
     place(L, stereo(riser, width=0.008), rs)
-    # aspiration inversée juste avant la coupe
-    rev = band_sweep_noise(0.6, 9000, 2000, q=0.6, bands=10) * np.linspace(0, 1, int(0.6 * SR)) ** 3 * 0.2
-    place(L, stereo(rev), snip - 0.6)
 
-    # 5. DROP (15 → 21 s) : kick, basse, charleston, claquement sur 2 et 4
-    bass_notes = [38, 38, 34, 36]  # D, D, Bb, C (1 note par mesure de 2 s)
+    # 6. DROP (14 → 21 s) : intensité croissante jusqu'à la révélation (19 s), puis plein régime
+    bass_notes = [38, 38, 34, 36]
     t_bar = BEAT * 4
-    b = drop
-    i = 0
+    b, i = cut, 0
     while b < final - 0.01:
-        place(L, stereo(kick() * 0.55), b)
-        # basse : note par mesure, enveloppe pompante (sidechain simulé)
-        note = bass_notes[int((b - drop) // t_bar) % 4]
-        bd = BEAT
-        bt = t_axis(bd)
+        build = np.clip((b - cut) / (result - cut), 0, 1)
+        full = 1.0 if b >= result else 0.0
+        place(L, stereo(kick() * (0.45 + 0.15 * build)), b)
+        note = bass_notes[int((b - cut) // t_bar) % 4]
+        bt = t_axis(BEAT)
         bass = (np.sin(2 * np.pi * midi(note) * bt) + 0.3 * np.sin(2 * np.pi * midi(note) * 2 * bt)) * np.clip((bt - 0.05) / 0.12, 0, 1) * np.exp(-bt / 0.6)
-        place(L, stereo(soft_clip(bass, 1.3) * 0.28), b)
-        for s in range(4):
-            place(L, stereo(hat(0.06, 0.008 if s % 2 else 0.02) * (0.05 if s % 2 else 0.035), pan=0.25), b + s * BEAT / 4)
+        place(L, stereo(soft_clip(bass, 1.3) * (0.22 + 0.08 * build)), b)
+        for s_ in range(4):
+            amp = (0.03 + 0.03 * build) if s_ % 2 else 0.025 + 0.015 * build
+            place(L, stereo(hat(0.06, 0.008 if s_ % 2 else 0.02) * amp, pan=0.25), b + s_ * BEAT / 4)
         if i % 2 == 1:
-            snap = fft_filter(noise(0.25) * exp_dec(0.25, 0.03), lo=1200, hi=7000) * 0.12
+            snap = fft_filter(noise(0.25) * exp_dec(0.25, 0.03), lo=1200, hi=7000) * (0.08 + 0.06 * build + 0.04 * full)
             place(L, stereo_reverb(snap, seconds=1.2, mix=0.35, damp=7000) * 0.9, b)
         b += BEAT
         i += 1
-    # arpège brillant pendant le drop
+    # riser de révélation juste avant le résultat final
+    rd2 = 1.4
+    rt2 = t_axis(rd2)
+    place(L, stereo(band_sweep_noise(rd2, 600, 10000, q=0.7, bands=12) * (rt2 / rd2) ** 2.5 * 0.13), result - rd2)
     arp2 = [74, 77, 81, 79, 74, 72, 77, 76]
-    for j, bb in enumerate(np.arange(drop, final - 0.01, BEAT / 2)):
-        place(L, stereo(pluck(arp2[j % 8], 0.6) * 0.05, pan=0.5 * np.sin(j)), bb)
+    for j, bb in enumerate(np.arange(cut, final - 0.01, BEAT / 2)):
+        lvl = 0.035 + 0.035 * np.clip((bb - cut) / (result - cut), 0, 1)
+        place(L, stereo(pluck(arp2[j % 8], 0.6) * lvl, pan=0.5 * np.sin(j)), bb)
 
-    # 6. final : nappe ouverte + note tenue sur le logo, extinction douce
+    # 7. final : note tenue sur le logo, extinction douce
     lt = t_axis(DUR - KEYS["logoIn"])
-    tone = (np.sin(2 * np.pi * midi(62) * lt) + 0.5 * np.sin(2 * np.pi * midi(69) * lt) + 0.25 * np.sin(2 * np.pi * midi(74) * lt))
-    tone *= np.clip(lt / 1.2, 0, 1) * np.clip((DUR - KEYS["logoIn"] - lt) / 1.5, 0, 1) * 0.06
+    tone = np.sin(2 * np.pi * midi(62) * lt) + 0.5 * np.sin(2 * np.pi * midi(69) * lt) + 0.25 * np.sin(2 * np.pi * midi(74) * lt)
+    tone *= np.clip(lt / 1.2, 0, 1) * np.clip((DUR - KEYS["logoIn"] - lt) / 1.5, 0, 1) * 0.05
     place(L, stereo(tone, width=0.012), KEYS["logoIn"])
 
-    # réverbération globale de la musique (espace « galerie »)
     wet = np.stack([reverb(L[:, 0], 3.0, 1.0, 5000)[:n], reverb(L[:, 1], 3.0, 1.0, 5000)[:n]], axis=1)
     mix = L * 0.82 + wet * 0.3
     mix = mix[: int(DUR * SR)]
@@ -449,6 +474,8 @@ def main():
     write(os.path.join(S, "scissor-snip.wav"), sfx_scissor_snip())
     write(os.path.join(S, "impact.wav"), sfx_impact())
     write(os.path.join(S, "cut-tick.wav"), sfx_cut_tick())
+    write(os.path.join(S, "dive.wav"), sfx_dive())
+    write(os.path.join(S, "signature.wav"), sfx_signature())
     write(os.path.join(OUT, "music.wav"), music())
 
 
