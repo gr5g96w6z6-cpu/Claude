@@ -18,7 +18,10 @@ for r in "${RANGES[@]}"; do
 done
 ffmpeg -loglevel error -y -f concat -safe 0 -i out/chunks/list.txt -c copy out/video.mp4
 npx remotion render StudioNino out/audio.wav --codec=wav "$@"
-ffmpeg -loglevel error -y -i out/video.mp4 -i out/audio.wav -map 0:v -map 1:a -c:v copy \
-  -af "volume=-1.5dB,alimiter=limit=0.89:level=false" -c:a aac -b:a 320k -ar 48000 -shortest \
+# vidéo : plage TV (yuv420p, BT.709) ; audio : −14 LUFS, crête vraie −1,5 dBTP (normes réseaux sociaux)
+ffmpeg -loglevel error -y -i out/video.mp4 -i out/audio.wav -map 0:v -map 1:a \
+  -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 15 -profile:v high -level 4.2 \
+  -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 320k -ar 48000 -shortest \
   -movflags +faststart ../Studio_Nino_Campaign.mp4
 echo "✓ Studio_Nino_Campaign.mp4"
