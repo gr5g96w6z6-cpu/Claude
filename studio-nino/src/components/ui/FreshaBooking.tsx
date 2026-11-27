@@ -1,10 +1,14 @@
 import { useLayoutEffect, useRef } from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { BRAND, COLORS, DEMO_BOOKING, K, SERVICES, fmtPrice } from "../../config/brand";
+import { AbsoluteFill, getStaticFiles, useCurrentFrame } from "remotion";
+import { BRAND, COLORS, DEMO_BOOKING, K, MEDIA, SERVICES, fmtPrice } from "../../config/brand";
 import { E, ip } from "../../lib/anim";
 import { SANS, SERIF } from "../../lib/fonts";
 import { SCREEN_TEX_H, SCREEN_TEX_W, drawLogoScreen } from "../three/screenTexture";
 import { BookingConfirmation } from "./BookingConfirmation";
+import { FreshaRecording } from "./FreshaRecording";
+
+/** true si l'enregistrement d'écran Fresha réel est présent dans public/. */
+export const USE_RECORDING = getStaticFiles().some((s) => s.name === MEDIA.booking.file);
 import { PrimaryButton, StatusBar, Touch, pressScale } from "./Primitives";
 
 /**
@@ -102,7 +106,7 @@ const AddButton: React.FC<{ selected: number; scale: number }> = ({ selected, sc
 );
 
 const VenuePage: React.FC<{ f: number }> = ({ f }) => {
-  const scroll = ip(f, [K.scrollStart, K.scrollStart + 30], [0, VENUE_SCROLL], E.ios);
+  const scroll = ip(f, [K.scrollStart, K.scrollStart + 24], [0, VENUE_SCROLL], E.ios);
   const sel = ip(f, [K.tapService + 1, K.tapService + 14], [0, 1], E.out);
   const bar = ip(f, [K.tapService + 6, K.tapService + 24], [0, 1], E.ios);
   return (
@@ -498,9 +502,15 @@ export const FreshaBooking: React.FC<{ offset: number }> = ({ offset }) => {
         overflow: "hidden",
       }}
     >
-      <VenuePage f={f} />
-      <DateTimePage f={f} />
-      <ReviewPage f={f} />
+      {USE_RECORDING ? (
+        <FreshaRecording f={f} base={offset} />
+      ) : (
+        <>
+          <VenuePage f={f} />
+          <DateTimePage f={f} />
+          <ReviewPage f={f} />
+        </>
+      )}
       <BookingConfirmation f={f} />
       {f < K.venueIn + 18 ? <Splash f={f} /> : null}
     </AbsoluteFill>

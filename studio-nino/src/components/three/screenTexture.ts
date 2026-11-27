@@ -67,10 +67,10 @@ export const drawConfirmScreen = (ctx: CanvasRenderingContext2D, dim: number) =>
   const day = DEMO_BOOKING.days[DEMO_BOOKING.selectedDayIndex];
   const time = DEMO_BOOKING.times[DEMO_BOOKING.selectedTimeIndex];
   ctx.globalAlpha = 1;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = COLORS.ui.bg;
   ctx.fillRect(0, 0, w, h);
   const cy = h * 0.36;
-  ctx.fillStyle = COLORS.ui.success;
+  ctx.fillStyle = COLORS.ui.selected;
   ctx.beginPath();
   ctx.arc(w / 2, cy, 70, 0, Math.PI * 2);
   ctx.fill();
@@ -91,7 +91,7 @@ export const drawConfirmScreen = (ctx: CanvasRenderingContext2D, dim: number) =>
   ctx.fillStyle = COLORS.ui.textMuted;
   ctx.font = `400 28px ${SANS}`;
   ctx.fillText(`${s.name} · ${day.dow} ${day.day} ${DEMO_BOOKING.monthLabel} · ${time}`, w / 2, cy + 210);
-  ctx.fillStyle = COLORS.ui.surface;
+  ctx.fillStyle = COLORS.ui.card;
   ctx.fillRect(48, cy + 290, w - 96, 260);
   ctx.fillStyle = COLORS.ui.text;
   ctx.textAlign = "left";

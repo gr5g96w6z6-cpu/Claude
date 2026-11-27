@@ -35,7 +35,7 @@ export const BookingConfirmation: React.FC<{ f: number }> = ({ f }) => {
             width: 260,
             height: 260,
             borderRadius: 130,
-            border: `3px solid ${UI.success}`,
+            border: `3px solid ${UI.selected}`,
             opacity: (1 - wave(d)) * 0.5 * (f > c ? 1 : 0),
             scale: `${1 + wave(d) * 1.1}`,
           }}
@@ -49,9 +49,9 @@ export const BookingConfirmation: React.FC<{ f: number }> = ({ f }) => {
           width: 260,
           height: 260,
           borderRadius: 130,
-          background: UI.success,
+          background: UI.selected,
           scale: `${badge}`,
-          boxShadow: "0 30px 70px rgba(0,163,108,0.28)",
+          boxShadow: "0 30px 70px rgba(105,80,243,0.32)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -73,7 +73,7 @@ export const BookingConfirmation: React.FC<{ f: number }> = ({ f }) => {
       <div style={{ position: "absolute", top: cy + 220, left: 64, right: 64, textAlign: "center", fontFamily: SANS, color: UI.text }}>
         <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: -1.5, ...txt(14) }}>Rendez-vous confirmé</div>
         <div style={{ fontSize: 38, color: UI.textMuted, marginTop: 22, ...txt(20) }}>
-          {day.long} {day.day} {DEMO_BOOKING.monthLabel} · {time}
+          {day.long} {day.day} {DEMO_BOOKING.monthLabel} · {time} – {DEMO_BOOKING.endTime}
         </div>
       </div>
       <div
@@ -83,7 +83,8 @@ export const BookingConfirmation: React.FC<{ f: number }> = ({ f }) => {
           left: 64,
           right: 64,
           borderRadius: 32,
-          background: UI.surface,
+          background: UI.card,
+          border: `2px solid ${UI.line}`,
           padding: "44px 48px",
           fontFamily: SANS,
           color: UI.text,
@@ -114,7 +115,7 @@ export const BookingConfirmation: React.FC<{ f: number }> = ({ f }) => {
           ...txt(32),
         }}
       >
-        <div style={{ flex: 1, textAlign: "center", padding: "32px 0", borderRadius: 60, border: `2px solid ${UI.line}`, color: UI.text }}>
+        <div style={{ flex: 1, textAlign: "center", padding: "32px 0", borderRadius: 60, border: `2px solid ${UI.line}`, background: UI.card, color: UI.text }}>
           Ajouter au calendrier
         </div>
       </div>

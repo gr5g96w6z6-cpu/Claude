@@ -1,5 +1,6 @@
 import { Audio } from "@remotion/media";
 import { Sequence, getStaticFiles, staticFile } from "remotion";
+import { USE_RECORDING } from "../components/ui/FreshaBooking";
 import { K, MEDIA, TIMELINE } from "../config/brand";
 
 /**
@@ -22,8 +23,13 @@ export const CUES: Cue[] = [
   { at: K.datePage, file: "swipe.wav", volume: 0.35 },
   { at: K.tapDate, file: "tap.wav", volume: 0.7 },
   { at: K.tapTime, file: "tap.wav", volume: 0.7 },
-  { at: K.tapContinue2, file: "tap.wav", volume: 0.6 },
-  { at: K.reviewPage, file: "swipe.wav", volume: 0.35 },
+  // pages « vérifier » : uniquement dans l'interface recréée (absentes de l'enregistrement réel)
+  ...(USE_RECORDING
+    ? []
+    : [
+        { at: K.tapContinue2, file: "tap.wav", volume: 0.6 },
+        { at: K.reviewPage, file: "swipe.wav", volume: 0.35 },
+      ]),
   { at: K.tapConfirm, file: "tap.wav", volume: 0.75 },
   { at: K.confirmCheck, file: "confirm.wav", volume: 0.8 },
   { at: K.uiExit, file: "whoosh-out.wav", volume: 0.9 },

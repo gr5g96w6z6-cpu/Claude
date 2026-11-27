@@ -35,7 +35,7 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "audio": "python3 scripts/generate-audio.py",
-    "render": "remotion render StudioNino out/studio-nino.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=320k",
+    "render": "bash scripts/render.sh",
     "still": "remotion still StudioNino out/still.jpg"
   },
   "allowScripts": {

@@ -9,7 +9,7 @@ Tout est original et gratuit : modèles 3D procéduraux, interface, typographies
 npm i
 npm run dev        # Remotion Studio (prévisualisation, chaque scène est aussi une composition)
 npm run audio      # régénère public/audio/* depuis src/config/timeline.json
-npm run render     # exporte out/studio-nino.mp4 (H.264, CRF 16, AAC 320k)
+npm run render     # exporte out/studio-nino.mp4 (H.264, CRF 16, AAC 320k + limiteur audio)
 ```
 
 Sans accès à Internet pour télécharger Chrome Headless Shell, indiquez un navigateur local :
@@ -36,6 +36,9 @@ Déposez les fichiers dans `public/` : dès qu'un fichier existe, il remplace le
 | `media/rush-06.mp4` | Dégradé progressif |
 | `media/rush-07.mp4` | Coiffage final |
 | `media/result.mp4` ou `media/result.jpg` | Résultat final (low taper fade) |
+| `media/fresha/booking-recording.mp4` | **Scène 2 — enregistrement d'écran Fresha réel** (fourni). Segments, vitesses, cadrage et positions des taps : `MEDIA.booking` dans `brand.ts`. Supprimez-le pour revenir à l'interface recréée en code. |
+| `media/fresha/fresha-splash.mp4` | Écran de lancement Fresha (fourni, non utilisé par défaut) |
+| `media/fresha/capture-*.png` | Captures de référence Fresha (couleurs et textes mesurés dessus) |
 | `brand/logo.png` | Logo (sinon logo typographique) |
 | `audio/music.wav` | Bande-son (sinon celle générée) |
 
@@ -56,7 +59,7 @@ scripts/         generate-audio.py (numpy), contact.sh (planche-contact)
 ```
 
 ## Limites connues
-- **Fresha** : aucune capture fournie → interface provisoire « dans l'esprit Fresha », en français, sans logo Fresha. Aucune réservation réelle (mention démo affichée).
+- **Fresha** : la scène 2 utilise l'enregistrement d'écran réel (Coupe et Barbe · jeudi 3 décembre · 10:00), accéléré et recadré pour masquer la barre du navigateur Instagram. L'enregistrement s'arrête sur l'écran de connexion : la page « Rendez-vous confirmé » est recréée dans le style Fresha (couleurs mesurées sur les captures). Aucune réservation réelle (mention démo affichée).
 - **Rushes de coiffure** : aucun fourni → plans temporaires identifiés « PLAN TEMPORAIRE » avec le chemin attendu. Aucune fausse vidéo de coupe n'est générée.
 - **Motion blur** : le flou de mouvement multi-échantillons sur WebGL multiplierait le temps de rendu ; il est approximé par un flou de vitesse sur les mouvements rapides (recul, rotation, plongée). Profondeur de champ simulée (particules bokeh hors-focus).
 - **Speed ramps** : `@remotion/media` lit à vitesse constante par plan ; les rampes sont réalisées par la caméra numérique (zoom/dérive accélérés) et le `rate` par plan.

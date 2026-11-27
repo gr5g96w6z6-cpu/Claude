@@ -29,14 +29,15 @@ export const COLORS = {
   champagneSoft: "rgba(205,185,147,0.55)",
   // Interface de réservation (esprit Fresha : clair, net, CTA noir)
   ui: {
-    bg: "#FFFFFF",
-    surface: "#F6F6F6",
-    line: "#E9E9EB",
+    bg: "#F5F5F5", // fond mesuré sur les captures Fresha
+    card: "#FFFFFF",
+    surface: "#FFFFFF",
+    line: "#E6E6E8",
     text: "#0D0D0D",
     textMuted: "#6B6B70",
     accent: "#0D0D0D",
     accentText: "#FFFFFF",
-    selected: "#6950F3", // violet Fresha, utilisé avec parcimonie
+    selected: "#6950F3", // violet Fresha (mesuré sur les captures)
     success: "#00A36C",
   },
 };
@@ -63,54 +64,58 @@ export type Service = {
   description: string;
 };
 
+/** Prestations telles qu'affichées sur la page Fresha de Studio Nino. */
 export const SERVICES: Service[] = [
   {
+    id: "coupe-barbe",
+    name: "Coupe et Barbe",
+    price: 37,
+    duration: "1h",
+    description: "Une coupe classique et un soin de barbe raffiné",
+  },
+  {
     id: "coupe",
-    name: "Coupe",
+    name: "Coupe classique",
     price: 22,
     duration: "30 min",
-    description: "Coupe aux ciseaux et tondeuse, coiffage",
+    description: "Une expérience de coiffure intemporelle",
   },
   {
     id: "degrade",
-    name: "Dégradé",
+    name: "Coupe dégradé à blanc",
     price: 27,
     duration: "45 min",
-    description: "Low, mid ou high fade, finitions au rasoir",
-  },
-  {
-    id: "coupe-barbe",
-    name: "Coupe + barbe",
-    price: 37,
-    duration: "1 h",
-    description: "Coupe complète, taille et contours de barbe",
+    description: "Une coupe tendance pour les hommes en quête de sophistication",
   },
   {
     id: "barbe",
     name: "Barbe",
     price: 15,
-    duration: "20 min",
-    description: "Taille, contours, serviette chaude",
+    duration: "30 min",
+    description: "Taille et soin de la barbe",
   },
 ];
 
-/** Parcours de démonstration — AUCUNE réservation réelle n'est effectuée. */
+/**
+ * Parcours de démonstration — AUCUNE réservation réelle n'est effectuée.
+ * Calé sur l'enregistrement d'écran fourni : Coupe et Barbe, jeudi 3 décembre, 10:00.
+ */
 export const DEMO_BOOKING = {
-  serviceId: "degrade",
+  serviceId: "coupe-barbe",
   days: [
+    { dow: "jeu.", day: 3, long: "jeudi" },
+    { dow: "ven.", day: 4, long: "vendredi" },
+    { dow: "sam.", day: 5, long: "samedi" },
+    { dow: "dim.", day: 6, long: "dimanche" },
+    { dow: "lun.", day: 7, long: "lundi" },
     { dow: "mar.", day: 8, long: "mardi" },
-    { dow: "mer.", day: 9, long: "mercredi" },
-    { dow: "jeu.", day: 10, long: "jeudi" },
-    { dow: "ven.", day: 11, long: "vendredi" },
-    { dow: "sam.", day: 12, long: "samedi" },
-    { dow: "mar.", day: 15, long: "mardi" },
   ],
   monthLabel: "décembre",
   year: 2026,
-  selectedDayIndex: 3,
-  times: ["09:30", "10:15", "11:00", "13:45", "14:30", "15:15", "16:00", "17:30", "18:15"],
-  endTime: "15:15",
-  selectedTimeIndex: 4,
+  selectedDayIndex: 0,
+  times: ["10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30", "14:00", "14:15"],
+  endTime: "11:00",
+  selectedTimeIndex: 0,
   staff: "Nino",
   demoNotice: "Démonstration — aucune réservation réelle",
 };
@@ -138,6 +143,31 @@ export const MEDIA = {
     fallbackImage: "media/result.jpg",
     label: "Résultat — low taper fade, texture naturelle",
   },
+  /**
+   * Scène 2 — enregistrement d'écran Fresha réel (prioritaire sur l'interface recréée).
+   * Le rush (1080 × 2346) est découpé en segments accélérés ; `pan` = décalage
+   * vertical (px) en fonction du temps source (s), pour masquer la barre du
+   * navigateur et suivre le bouton « Continuez ». Supprimez le fichier pour
+   * revenir à l'interface recréée en code.
+   */
+  booking: {
+    file: "media/fresha/booking-recording.mp4",
+    segments: [
+      { from: 332, srcStart: 5.9, srcEnd: 9.25, rate: 1.9, pan: [[5.9, -160], [7.45, -160], [7.85, -426]] },
+      { from: 438, srcStart: 12.3, srcEnd: 14.0, rate: 1.6, pan: [[12.3, -160]] },
+      { from: 502, srcStart: 14.6, srcEnd: 16.75, rate: 1.7, pan: [[14.6, -160], [15.75, -160], [16.1, -426]] },
+    ] as { from: number; srcStart: number; srcEnd: number; rate: number; pan: number[][] }[],
+    // positions des doigts dans le cadre 1080 × 1920
+    taps: [
+      { key: "tapService", x: 944, y: 898 },
+      { key: "tapContinue1", x: 857, y: 1816 },
+      { key: "tapDate", x: 475, y: 772 },
+      { key: "tapTime", x: 540, y: 931 },
+      { key: "tapConfirm", x: 857, y: 1816 },
+    ],
+  },
+  /** Splash Fresha (fourni, non utilisé par défaut pour préserver l'univers de marque). */
+  freshaSplash: "media/fresha/fresha-splash.mp4",
   /** Bande-son : générée par scripts/generate-audio.py, remplaçable. */
   music: "audio/music.wav",
 };
